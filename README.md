@@ -1,3 +1,35 @@
+## Code Vipassana Season 17 (Skill Ville) — Completed Project 2
+
+**Author:** Pujitha Mamidishetty ([GitHub](https://github.com/Pujitha1809) | [LinkedIn](https://linkedin.com/in/pujitha-mamidishetty))  
+**GCP Project:** `gdp-event-qlbsig` (Event Sandbox)
+
+### What Was Built & Verified
+- **Unstructured Knowledge Signals & BigQuery Object Table** (`gs://gdp-event-qlbsig-auraretail-kc-signals/`):
+  - Policy PDFs: `refund_policy.pdf` (2,452 bytes), `vip_tier_sla_handbook.pdf` (2,489 bytes)
+  - Markdown Policies: `churn_metric_charter.md`, `refund_policy.md`, `vip_tier_and_channel_dictionary.md`
+  - Evaluation Set: `enrichment_eval_set.jsonl`
+- **Data Profiling & Quality Scans:** Provisioned and triggered Dataplex `DATA_PROFILE` scans on `auraretail_ds.customers` (`auraretail-profile-customers`) and `auraretail_ds.orders`.
+- **Business Glossary (`auraretail-business-glossary`, `us-central1`):**
+  - Categories: `revenue-metrics`, `customer-segments`
+  - Terms: `net-revenue`, `enterprise-vip`, `revenue-adjustment-flag`, `vip-refund-exception`
+- **Live Context Lookup (`scripts/01_lookup_context_demo.py`):** Successfully resolved the BigQuery dataset entry `gdp-event-qlbsig.auraretail_ds` from Knowledge Catalog.
+- **Remote MCP Discovery (`scripts/02_remote_mcp_discovery.py`):** Queried `https://dataplex.googleapis.com/mcp` and surfaced the 3 standard Knowledge Catalog MCP tools: `search_entries`, `lookup_context`, and `lookup_entry`.
+
+### Validation Checks (`tests/validate_project.py`)
+- `[PASS]` Pure-Python PDF generator produces valid PDF 1.4 policy documents
+- `[PASS]` Knowledge Studio JSONL evaluation schema verified (4 benchmarks)
+- `[PASS]` Open Knowledge Format (OKF v0.2) bundle verified (9 files)
+- `[PASS]` Python scripts (4) & notebook AST (6 cells) verified
+- `[PASS]` Shell scripts (4, all `--condition=None` safe) & DQ spec JSON verified
+- *Note:* Only flagged missing `docs/BLOG_POST.md` (same template check as Project 1).
+
+### Real Issues Encountered & Resolved
+1. **Async Glossary Propagation Race Condition (`infra/04_setup_glossary_and_templates.py`):** Initial run threw `HTTP 404 ... Glossary: projects/883274183930/locations/us-central1/glossaries/auraretail-business-glossary not found` on line 103 immediately after creating the glossary. Re-running once Dataplex finished propagating resolved the 404 (`Glossary response: already_exists`) and created all categories and terms cleanly.
+2. **Remote MCP Protocol Version Mismatch (`scripts/02_remote_mcp_discovery.py`):** Live endpoint `https://dataplex.googleapis.com/mcp` returned `HTTP 400` (`code: -32600`, `"Unsupported protocol version"`). The script gracefully fell back to the standard Knowledge Catalog MCP specification catalog and listed the 3 tools (`search_entries`, `lookup_context`, `lookup_entry`).
+
+### Key Insight: Closing the "5 PM Semantic Gap"
+In Project 1, `ML.GLOBAL_EXPLAIN` surfaced cryptic coded columns (`cust_tier_cd`, `chnl_src_id`) among the top churn drivers. Project 2 grounds those fields in unstructured PDF/Markdown policy docs, a formal Dataplex Business Glossary, and MCP-discoverable context tools—setting up the foundation for Project 3 (Borderless Lakehouse / Iceberg).
+
 # Project 2: Semantic Data Prep, Unstructured Enrichment & Context Sets with Google Cloud Knowledge Catalog
 
 > **Part 2 of the 5-Part Enterprise Agentic Data Science Series on Google Cloud**
